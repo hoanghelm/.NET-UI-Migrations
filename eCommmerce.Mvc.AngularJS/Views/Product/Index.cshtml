@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Products";
+    var categories = ViewBag.Categories as IEnumerable<string> ?? Enumerable.Empty<string>();
+}
+
+<div ng-controller="ProductListController as vm" ng-init="vm.initFromPageData()">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="page-header mb-0">
+            <h1 class="page-title">Products</h1>
+            <p class="page-subtitle">Manage your product inventory</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">Add New Product</a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" class="form-control" ng-model="vm.filter.searchTerm"
+                           ng-keypress="vm.onSearchKeyPress($event)" placeholder="Name, SKU, Description...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" ng-model="vm.filter.category">
+                        <option value="">All Categories</option>
+                        <option ng-repeat="cat in vm.categories" value="{{cat}}">{{cat}}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Min Price</label>
+                    <input type="number" class="form-control" ng-model="vm.filter.minPrice" step="0.01" min="0">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Max Price</label>
+                    <input type="number" class="form-control" ng-model="vm.filter.maxPrice" step="0.01" min="0">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" ng-model="vm.filter.isActive">
+                        <option value="">All</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-secondary w-100" ng-click="vm.loadProducts()">Filter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <loading-spinner ng-if="vm.loading"></loading-spinner>
+
+            <div ng-if="!vm.loading">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th ng-click="vm.sortBy('name')" class="sortable">
+                                Name
+                                <span ng-if="vm.sortColumn === 'name'">{{ vm.sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            </th>
+                            <th ng-click="vm.sortBy('sku')" class="sortable">
+                                SKU
+                                <span ng-if="vm.sortColumn === 'sku'">{{ vm.sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            </th>
+                            <th ng-click="vm.sortBy('category')" class="sortable">
+                                Category
+                                <span ng-if="vm.sortColumn === 'category'">{{ vm.sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            </th>
+                            <th ng-click="vm.sortBy('price')" class="sortable">
+                                Price
+                                <span ng-if="vm.sortColumn === 'price'">{{ vm.sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            </th>
+                            <th ng-click="vm.sortBy('stockQuantity')" class="sortable">
+                                Stock
+                                <span ng-if="vm.sortColumn === 'stockQuantity'">{{ vm.sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            </th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="product in vm.displayedProducts">
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.sku }}</td>
+                            <td>{{ product.category || '-' }}</td>
+                            <td>{{ product.price | currency }}</td>
+                            <td>{{ product.stockQuantity }}</td>
+                            <td>
+                                <status-badge is-active="product.isActive"></status-badge>
+                            </td>
+                            <td>
+                                <a ng-href="/Product/Details/{{ product.id }}" class="btn btn-sm btn-info me-1">View</a>
+                                <a ng-href="/Product/Edit/{{ product.id }}" class="btn btn-sm btn-warning me-1">Edit</a>
+                                <confirm-delete on-confirm="vm.deleteProduct(product)" item-name="product.name"></confirm-delete>
+                            </td>
+                        </tr>
+                        <tr ng-if="vm.displayedProducts.length === 0">
+                            <td colspan="7" class="text-center">No products found</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="d-flex justify-content-between align-items-center mt-3" ng-if="vm.products.length > 0">
+                    <div class="text-muted">
+                        Showing {{ vm.startIndex + 1 }} to {{ vm.endIndex }} of {{ vm.filteredProducts.length }} entries
+                    </div>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <li class="page-item" ng-class="{ disabled: vm.currentPage === 1 }">
+                                <a class="page-link" href ng-click="vm.goToPage(vm.currentPage - 1)">Previous</a>
+                            </li>
+                            <li class="page-item" ng-repeat="page in vm.pages" ng-class="{ active: page === vm.currentPage }">
+                                <a class="page-link" href ng-click="vm.goToPage(page)">{{ page }}</a>
+                            </li>
+                            <li class="page-item" ng-class="{ disabled: vm.currentPage === vm.totalPages }">
+                                <a class="page-link" href ng-click="vm.goToPage(vm.currentPage + 1)">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    window.pageData = {
+        categories: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categories))
+    };
+</script>
+}

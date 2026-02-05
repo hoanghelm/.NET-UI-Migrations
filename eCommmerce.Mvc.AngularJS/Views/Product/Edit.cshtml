@@ -1,0 +1,94 @@
+@model eCommmerce.BusinessLogics.DTOs.ProductDto
+@{
+    ViewData["Title"] = "Edit Product";
+    var categories = ViewBag.Categories as IEnumerable<string> ?? Enumerable.Empty<string>();
+}
+
+<div ng-controller="ProductFormController as vm" ng-init="vm.initFromPageData()">
+    <div class="page-header">
+        <h1 class="page-title">Edit Product</h1>
+        <p class="page-subtitle">Update product information</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form name="productForm" ng-submit="vm.save(productForm)" novalidate>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" ng-model="vm.product.name" name="name" required
+                               ng-class="{ 'is-invalid': productForm.name.$touched && productForm.name.$invalid }">
+                        <div class="invalid-feedback" ng-show="productForm.name.$touched && productForm.name.$error.required">
+                            Name is required
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">SKU <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" ng-model="vm.product.sku" name="sku" required
+                               ng-class="{ 'is-invalid': productForm.sku.$touched && productForm.sku.$invalid }">
+                        <div class="invalid-feedback" ng-show="productForm.sku.$touched && productForm.sku.$error.required">
+                            SKU is required
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" ng-model="vm.product.description" rows="3"></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Price <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" ng-model="vm.product.price" name="price"
+                               required min="0" step="0.01"
+                               ng-class="{ 'is-invalid': productForm.price.$touched && productForm.price.$invalid }">
+                        <div class="invalid-feedback" ng-show="productForm.price.$touched && productForm.price.$error.required">
+                            Price is required
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Stock Quantity <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" ng-model="vm.product.stockQuantity" name="stockQuantity"
+                               required min="0"
+                               ng-class="{ 'is-invalid': productForm.stockQuantity.$touched && productForm.stockQuantity.$invalid }">
+                        <div class="invalid-feedback" ng-show="productForm.stockQuantity.$touched && productForm.stockQuantity.$error.required">
+                            Stock quantity is required
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" ng-model="vm.product.category">
+                            <option value="">Select Category</option>
+                            <option ng-repeat="cat in vm.categories" value="{{cat}}">{{cat}}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" ng-model="vm.product.isActive" id="isActive">
+                        <label class="form-check-label" for="isActive">Active</label>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" ng-disabled="productForm.$invalid || vm.saving">
+                        <span ng-if="vm.saving">Saving...</span>
+                        <span ng-if="!vm.saving">Update Product</span>
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    window.pageData = {
+        product: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })),
+        categories: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categories))
+    };
+</script>
+}

@@ -15,13 +15,28 @@ public class ProductController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var filter = new ProductFilterDto { PageNumber = 1, PageSize = 100 };
+        var categoriesResult = await _productService.GetCategoriesAsync();
+        ViewBag.Categories = categoriesResult.Data ?? Enumerable.Empty<string>();
+        return View();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetProducts([FromQuery] ProductFilterDto filter)
+    {
         var result = await _productService.GetAllAsync(filter);
 
         if (!result.IsSuccess)
-            return View(Enumerable.Empty<ProductDto>());
+            return BadRequest(new { errors = result.Errors });
 
-        return View(result.Data!.Items);
+        return Json(new
+        {
+            data = result.Data!.Items,
+            recordsTotal = result.Data.TotalCount,
+            recordsFiltered = result.Data.TotalCount,
+            pageNumber = result.Data.PageNumber,
+            pageSize = result.Data.PageSize,
+            totalPages = result.Data.TotalPages
+        });
     }
 
     public async Task<IActionResult> Details(Guid id)
@@ -112,14 +127,8 @@ public class ProductController : Controller
         var result = await _productService.DeleteAsync(id);
 
         if (!result.IsSuccess)
-        {
-            TempData["ErrorMessage"] = string.Join(", ", result.Errors);
-        }
-        else
-        {
-            TempData["SuccessMessage"] = "Product deleted successfully.";
-        }
+            return Json(new { success = false, errors = result.Errors });
 
-        return RedirectToAction(nameof(Index));
+        return Json(new { success = true });
     }
 }
