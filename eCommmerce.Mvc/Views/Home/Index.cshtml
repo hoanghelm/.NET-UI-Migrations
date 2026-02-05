@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to eCommerce</h1>
+    <p class="lead">A simple eCommerce product management application built with ASP.NET Core MVC.</p>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Products</h5>
+                <p class="card-text">Manage your product inventory - add, edit, view, and delete products.</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary">View Products</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Add New Product</h5>
+                <p class="card-text">Quickly add a new product to your inventory.</p>
+                <a asp-controller="Product" asp-action="Create" class="btn btn-success">Add Product</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Products";
+    var categories = ViewBag.Categories as IEnumerable<string> ?? Enumerable.Empty<string>();
+}
+
+<div class="page-header">
+    <h1 class="page-title">Products</h1>
+    <p class="page-subtitle">Manage your product inventory</p>
+</div>
+
+<div class="grid-container">
+    @(Html.Kendo().Grid<dynamic>()
+        .Name("productsGrid")
+        .Columns(columns =>
+        {
+            columns.Bound("name").Title("Name").Width(200);
+            columns.Bound("sku").Title("SKU").Width(120);
+            columns.Bound("category").Title("Category").Width(120);
+            columns.Bound("price").Title("Price").Width(100).Format("{0:c}");
+            columns.Bound("stockQuantity").Title("Stock").Width(80);
+            columns.Bound("isActive").Title("Status").Width(100)
+                .ClientTemplate("#= isActive ? '<span class=\"status-badge active\">Active</span>' : '<span class=\"status-badge inactive\">Inactive</span>' #");
+            columns.Bound("createdAt").Title("Created").Width(140).Format("{0:dd-MMM-yyyy}");
+            columns.Command(command =>
+            {
+                command.Edit().Text(" ").IconClass("k-icon k-i-edit");
+                command.Destroy().Text(" ").IconClass("k-icon k-i-trash");
+                command.Custom("View").Text(" ").Click("onViewClick").IconClass("k-icon k-i-eye");
+            }).Width(150).Title("Actions");
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create().Text("Add Product");
+            toolbar.Search();
+        })
+        .Editable(editable => editable.Mode(GridEditMode.PopUp).TemplateName("ProductEditor").Window(w => w.Title("Product Details").Width(550)))
+        .Pageable(pageable => pageable
+            .Refresh(true)
+            .PageSizes(new int[] { 10, 20, 50 })
+            .ButtonCount(5))
+        .Sortable()
+        .Filterable(filterable => filterable.Mode(GridFilterMode.Row))
+        .Scrollable()
+        .DataSource(dataSource => dataSource
+            .Custom()
+            .Type("aspnetmvc-ajax")
+            .PageSize(10)
+            .Schema(schema => schema
+                .Data("data")
+                .Total("total")
+                .Errors("errors")
+                .Model(model =>
+                {
+                    model.Id("id");
+                    model.Field("id", typeof(string)).Editable(false);
+                    model.Field("name", typeof(string));
+                    model.Field("description", typeof(string));
+                    model.Field("sku", typeof(string));
+                    model.Field("price", typeof(decimal));
+                    model.Field("stockQuantity", typeof(int));
+                    model.Field("category", typeof(string));
+                    model.Field("isActive", typeof(bool));
+                    model.Field("createdAt", typeof(DateTime)).Editable(false);
+                    model.Field("updatedAt", typeof(DateTime?)).Editable(false);
+                })
+            )
+            .Transport(transport =>
+            {
+                transport.Read(read => read.Action("GetProducts", "Product").Type(HttpVerbs.Post));
+                transport.Create(create => create.Action("CreateProduct", "Product").Type(HttpVerbs.Post));
+                transport.Update(update => update.Action("UpdateProduct", "Product").Type(HttpVerbs.Post));
+                transport.Destroy(destroy => destroy.Action("DeleteProduct", "Product").Type(HttpVerbs.Post));
+            })
+            .Events(events => events.Error("onGridError"))
+        )
+        .Events(events => events.DataBound("onDataBound"))
+    )
+</div>
+
+@(Html.Kendo().Notification()
+    .Name("notification")
+    .Position(p => p.Pinned(true).Top(80).Right(20))
+    .AutoHideAfter(3000)
+    .Stacking(NotificationStackingSettings.Down))
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Check if we should open Add Product dialog
+            if (sessionStorage.getItem('openAddProduct') === 'true') {
+                sessionStorage.removeItem('openAddProduct');
+                setTimeout(function() {
+                    var grid = $("#productsGrid").data("kendoGrid");
+                    if (grid) {
+                        grid.addRow();
+                    }
+                }, 500);
+            }
+        });
+
+        function onViewClick(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            window.location.href = '@Url.Action("Details", "Product")/' + dataItem.id;
+        }
+
+        function onGridError(e) {
+            if (e.errors) {
+                var message = "";
+                if (typeof e.errors === 'string') {
+                    message = e.errors;
+                } else {
+                    $.each(e.errors, function (key, value) {
+                        if (value.errors) {
+                            message += value.errors.join("\n") + "\n";
+                        }
+                    });
+                }
+                if (message) {
+                    var notification = $("#notification").data("kendoNotification");
+                    notification.error(message);
+                }
+                var grid = $("#productsGrid").data("kendoGrid");
+                grid.cancelChanges();
+            }
+        }
+
+        function onDataBound(e) {
+            var grid = this;
+            grid.tbody.find("tr").each(function () {
+                var dataItem = grid.dataItem(this);
+                if (dataItem && !dataItem.isActive) {
+                    $(this).addClass("k-disabled");
+                }
+            });
+        }
+    </script>
+}

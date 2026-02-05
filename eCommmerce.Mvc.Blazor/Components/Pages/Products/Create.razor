@@ -1,0 +1,134 @@
+@page "/products/create"
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Create Product - eCommerce</PageTitle>
+
+<div class="page-header">
+    <h1 class="page-title">Create Product</h1>
+    <p class="page-subtitle">Add a new product to your inventory</p>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-error">@errorMessage</div>
+        }
+
+        <EditForm Model="model" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label class="form-label">
+                    Product Name <span class="required">*</span>
+                </label>
+                <InputText @bind-Value="model.Name" class="form-control" placeholder="Enter product name" />
+                <ValidationMessage For="@(() => model.Name)" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    SKU <span class="required">*</span>
+                </label>
+                <InputText @bind-Value="model.SKU" class="form-control" placeholder="e.g., PROD-001" />
+                <ValidationMessage For="@(() => model.SKU)" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <InputTextArea @bind-Value="model.Description" class="form-control" rows="3" placeholder="Enter product description" />
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        Price <span class="required">*</span>
+                    </label>
+                    <InputNumber @bind-Value="model.Price" class="form-control" placeholder="0.00" />
+                    <ValidationMessage For="@(() => model.Price)" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        Stock Quantity <span class="required">*</span>
+                    </label>
+                    <InputNumber @bind-Value="model.StockQuantity" class="form-control" placeholder="0" />
+                    <ValidationMessage For="@(() => model.StockQuantity)" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <InputText @bind-Value="model.Category" class="form-control" placeholder="Enter category" list="categories" />
+                <datalist id="categories">
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category" />
+                    }
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <InputCheckbox @bind-Value="model.IsActive" id="isActive" />
+                    <label class="form-check-label" for="isActive">Product is Active</label>
+                </div>
+                <div class="form-hint">Active products will be visible in the store.</div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                    @if (isSaving)
+                    {
+                        <span>Saving...</span>
+                    }
+                    else
+                    {
+                        <span>Create Product</span>
+                    }
+                </button>
+                <a href="/products" class="btn btn-secondary">Cancel</a>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private CreateProductDto model = new()
+    {
+        IsActive = true
+    };
+
+    private List<string> categories = new();
+    private bool isSaving;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ProductService.GetCategoriesAsync();
+        if (result.IsSuccess && result.Data != null)
+        {
+            categories = result.Data.ToList();
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        isSaving = true;
+        errorMessage = null;
+
+        var result = await ProductService.CreateAsync(model);
+
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo("/products");
+        }
+        else
+        {
+            errorMessage = string.Join(", ", result.Errors);
+        }
+
+        isSaving = false;
+    }
+}

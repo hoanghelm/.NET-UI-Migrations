@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - eCommerce</title>
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/8.0.1/default/default-main.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2023.3.1010/js/kendo.all.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2023.3.1010/js/kendo.aspnetmvc.min.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <nav class="navbar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: white;">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </div>
+                eCommerce
+            </a>
+            <div class="nav-links">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">Dashboard</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Product" ? "active" : "")"
+                   asp-controller="Product" asp-action="Index">Products</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content" role="main">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="k-notification k-notification-success" style="margin-bottom: 15px; padding: 10px; border-radius: 8px;">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+        &copy; @DateTime.Now.Year eCommerce - Built with Telerik UI for ASP.NET Core
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

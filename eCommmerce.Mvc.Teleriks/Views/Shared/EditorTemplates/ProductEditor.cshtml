@@ -1,0 +1,77 @@
+<div class="k-edit-form-container" style="width: 500px; padding: 16px;">
+    <div style="margin-bottom: 20px;">
+        <label class="k-label k-form-label" for="name" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+            Product Name <span style="color: #f44336;">*</span>
+        </label>
+        @(Html.Kendo().TextBox()
+            .Name("name")
+            .HtmlAttributes(new { required = "required", maxlength = "200", style = "width: 100%;", placeholder = "Enter product name" }))
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label class="k-label k-form-label" for="sku" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+            SKU <span style="color: #f44336;">*</span>
+        </label>
+        @(Html.Kendo().TextBox()
+            .Name("sku")
+            .HtmlAttributes(new { required = "required", maxlength = "50", style = "width: 100%;", placeholder = "e.g., PROD-001" }))
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label class="k-label k-form-label" for="description" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+            Description
+        </label>
+        @(Html.Kendo().TextArea()
+            .Name("description")
+            .Rows(3)
+            .HtmlAttributes(new { maxlength = "2000", style = "width: 100%;", placeholder = "Enter product description" }))
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+        <div>
+            <label class="k-label k-form-label" for="price" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+                Price <span style="color: #f44336;">*</span>
+            </label>
+            @(Html.Kendo().NumericTextBox<decimal>()
+                .Name("price")
+                .Min(0)
+                .Decimals(2)
+                .Format("c")
+                .HtmlAttributes(new { required = "required", style = "width: 100%;" }))
+        </div>
+        <div>
+            <label class="k-label k-form-label" for="stockQuantity" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+                Stock Quantity <span style="color: #f44336;">*</span>
+            </label>
+            @(Html.Kendo().NumericTextBox<int>()
+                .Name("stockQuantity")
+                .Min(0)
+                .Decimals(0)
+                .Format("n0")
+                .HtmlAttributes(new { required = "required", style = "width: 100%;" }))
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label class="k-label k-form-label" for="category" style="display: block; margin-bottom: 8px; font-weight: 500; color: #757575; font-size: 0.875rem;">
+            Category
+        </label>
+        @(Html.Kendo().ComboBox()
+            .Name("category")
+            .DataTextField("text")
+            .DataValueField("value")
+            .Placeholder("Select or type a category")
+            .DataSource(source => source.Read(read => read.Action("GetCategories", "Product")))
+            .HtmlAttributes(new { style = "width: 100%;" }))
+    </div>
+
+    <div style="margin-bottom: 8px; padding: 12px; background: #f5f5f5; border-radius: 8px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; color: #212121;">
+            @(Html.Kendo().CheckBox().Name("isActive").Checked(true))
+            <span>Product is Active</span>
+        </label>
+        <p style="margin: 8px 0 0 30px; font-size: 0.8rem; color: #757575;">
+            Active products will be visible in the store.
+        </p>
+    </div>
+</div>

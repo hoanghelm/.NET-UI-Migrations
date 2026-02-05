@@ -1,0 +1,41 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error - eCommerce</PageTitle>
+
+<div class="page-header">
+    <h1 class="page-title" style="color: var(--error);">Error</h1>
+    <p class="page-subtitle">An error occurred while processing your request.</p>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        @if (ShowRequestId)
+        {
+            <div class="detail-item" style="margin-bottom: 20px;">
+                <label>Request ID</label>
+                <div class="value"><code>@RequestId</code></div>
+            </div>
+        }
+
+        <div class="alert alert-error">
+            <strong>Something went wrong.</strong>
+            <p style="margin: 8px 0 0 0;">Please try again or contact support if the problem persists.</p>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="/" class="btn btn-primary">Go to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

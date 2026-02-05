@@ -1,0 +1,64 @@
+@model ProductDto
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Product Details</h1>
+    <p class="page-subtitle">View product information</p>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card-header">
+        <h2 class="card-title">@Model.Name</h2>
+        @if (Model.IsActive)
+        {
+            <span class="status-badge active">Active</span>
+        }
+        else
+        {
+            <span class="status-badge inactive">Inactive</span>
+        }
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;">
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">SKU</label>
+                <div style="font-size: 1rem; color: var(--text-primary);">@Model.SKU</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Category</label>
+                <div style="font-size: 1rem; color: var(--text-primary);">@(Model.Category ?? "-")</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Price</label>
+                <div style="font-size: 1.25rem; font-weight: 600; color: var(--primary-color);">@Model.Price.ToString("C")</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Stock Quantity</label>
+                <div style="font-size: 1rem; color: var(--text-primary);">@Model.StockQuantity units</div>
+            </div>
+            <div style="grid-column: span 2;">
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Description</label>
+                <div style="font-size: 1rem; color: var(--text-primary); line-height: 1.5;">@(Model.Description ?? "No description available.")</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Created</label>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Last Updated</label>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">@(Model.UpdatedAt?.ToString("dd MMM yyyy, HH:mm") ?? "-")</div>
+            </div>
+        </div>
+    </div>
+    <div style="padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; gap: 12px;">
+        <a href="@Url.Action("Index", "Product")" class="quick-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Products
+        </a>
+    </div>
+</div>
