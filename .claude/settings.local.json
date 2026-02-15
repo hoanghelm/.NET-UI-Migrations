@@ -11,7 +11,11 @@
       "Bash(Remove-Item -Path \"D:\\\\Freelancer\\\\CSharp\\\\.NET-UI-Migrations\\\\eCommmerce.Mvc\\\\wwwroot\\\\js\\\\api-config.js\" -Force -ErrorAction SilentlyContinue)",
       "Bash(Remove-Item -Path \"D:\\\\Freelancer\\\\CSharp\\\\.NET-UI-Migrations\\\\eCommmerce.Mvc\\\\wwwroot\\\\js\\\\notification.js\" -Force -ErrorAction SilentlyContinue)",
       "Bash(Get-ChildItem \"D:\\\\Freelancer\\\\CSharp\\\\.NET-UI-Migrations\\\\eCommmerce.Mvc\\\\wwwroot\\\\js\")",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Bash(dotnet new:*)",
+      "Bash(ls \"D:\\\\Freelancer\\\\CSharp\\\\.NET-UI-Migrations\\\\eCommmerce.BusinessLogics.EF\"\" 2>/dev/null || echo \"Directory empty or not found \")",
+      "Bash(dotnet ef:*)",
+      "Bash(wc -l:*)"
     ]
   }
 }

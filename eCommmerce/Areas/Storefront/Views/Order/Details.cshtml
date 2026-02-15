@@ -1,0 +1,58 @@
+@using eCommmerce.BusinessLogics.EF.DTOs.Orders
+@model PurchaseRequestDto
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="MyOrders">My Orders</a></li>
+            <li class="breadcrumb-item active">Order #@Model.Id.ToString().Substring(0, 8)</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Order #@Model.Id.ToString().Substring(0, 8)</h5>
+                    @{ var badgeClass = Model.Status switch { "Pending" => "badge-pending", "Verified" => "badge-verified", "Approved" => "badge-approved", "Rejected" => "badge-rejected", _ => "badge-completed" }; }
+                    <span class="badge @badgeClass">@Model.Status</span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3"><div class="col-sm-4"><strong>Date:</strong></div><div class="col-sm-8">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</div></div>
+                    <div class="row mb-3"><div class="col-sm-4"><strong>Total:</strong></div><div class="col-sm-8 fw-bold text-primary">$@Model.TotalAmount.ToString("N2")</div></div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {<div class="row mb-3"><div class="col-sm-4"><strong>Notes:</strong></div><div class="col-sm-8">@Model.Notes</div></div>}
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Items</h5></div>
+                <div class="card-body">
+                    <table class="table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {<tr><td>@item.ProductName</td><td>@item.Quantity</td><td>$@item.UnitPrice.ToString("N2")</td><td>$@((item.UnitPrice * item.Quantity).ToString("N2"))</td></tr>}
+                    </tbody></table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Status Timeline</h5></div>
+                <div class="card-body">
+                    <div class="order-timeline">
+                        @foreach (var h in Model.StatusHistory.OrderBy(x => x.ChangedAt))
+                        {
+                            <div class="timeline-item active">
+                                <strong>@h.ToStatus</strong>
+                                <div class="timeline-date">@h.ChangedAt.ToString("MMM dd, yyyy HH:mm")</div>
+                                @if (!string.IsNullOrEmpty(h.Notes)){<small class="text-muted">@h.Notes</small>}
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@using eCommmerce.BusinessLogics.EF.DTOs.Categories
+@{
+    ViewData["Title"] = "Create Product";
+    var categories = ViewBag.Categories as IEnumerable<CategoryDto>;
+}
+
+<div class="page-header"><h1><i class="bi bi-plus-lg"></i> Create Product</h1></div>
+<div class="form-panel">
+    <form id="productForm">
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Name</label><input type="text" class="form-control" id="name" required /></div>
+            <div class="col-md-6 mb-3"><label class="form-label">SKU</label><input type="text" class="form-control" id="sku" required /></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" id="description" rows="3"></textarea></div>
+        <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label">Price</label><input type="number" class="form-control" id="price" step="0.01" min="0" required /></div>
+            <div class="col-md-4 mb-3"><label class="form-label">Stock Quantity</label><input type="number" class="form-control" id="stockQuantity" min="0" required /></div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="categoryId"><option value="">-- Select --</option>
+                    @if (categories != null) { @foreach (var c in categories) { <option value="@c.Id">@c.Name</option> } }
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-8 mb-3"><label class="form-label">Image URL</label><input type="text" class="form-control" id="imageUrl" /></div>
+            <div class="col-md-4 mb-3"><label class="form-label">Active</label><div class="form-check mt-2"><input type="checkbox" class="form-check-input" id="isActive" checked /><label class="form-check-label">Active</label></div></div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Create</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/product-service.js" asp-append-version="true"></script>
+    <script>
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var data = { name: document.getElementById('name').value, sku: document.getElementById('sku').value, description: document.getElementById('description').value, price: parseFloat(document.getElementById('price').value), stockQuantity: parseInt(document.getElementById('stockQuantity').value), categoryId: document.getElementById('categoryId').value || null, imageUrl: document.getElementById('imageUrl').value || null, isActive: document.getElementById('isActive').checked };
+            ProductService.create(data).then(function (res) {
+                if (res.success) { Notification.success('Product created!'); setTimeout(function () { window.location.href = '/backoffice/productmanagement'; }, 1000); }
+                else Notification.error(res.errors ? res.errors.join(', ') : 'Failed.');
+            });
+        });
+    </script>
+}

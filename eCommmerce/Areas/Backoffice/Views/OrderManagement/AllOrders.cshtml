@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "All Orders";
+}
+
+<div class="page-header"><h1><i class="bi bi-list-ul"></i> All Orders</h1></div>
+<div id="loading" class="text-center py-3"><div class="spinner-border text-primary"></div></div>
+<div class="data-table" id="tableContainer" style="display:none;">
+    <table class="table table-hover"><thead><tr><th>Order</th><th>Requester</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="orderList"></tbody></table>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/order-service.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var statusBadge = function (s) { return '<span class="badge badge-' + s.toLowerCase() + '">' + s + '</span>'; };
+            OrderService.getAll().then(function (res) {
+                document.getElementById('loading').style.display = 'none';
+                if (res.success && res.data && res.data.length > 0) {
+                    document.getElementById('tableContainer').style.display = 'block';
+                    var html = '';
+                    res.data.forEach(function (o) { html += '<tr><td><strong>#' + o.id.substring(0, 8) + '</strong></td><td>' + o.requesterName + '</td><td>' + new Date(o.createdAt).toLocaleDateString() + '</td><td>' + o.itemCount + '</td><td>$' + o.totalAmount.toFixed(2) + '</td><td>' + statusBadge(o.status) + '</td><td><a href="/backoffice/ordermanagement/details/' + o.id + '" class="btn btn-outline-primary btn-sm">Details</a></td></tr>'; });
+                    document.getElementById('orderList').innerHTML = html;
+                } else { document.getElementById('tableContainer').innerHTML = '<div class="text-center py-5 text-muted">No orders yet.</div>'; document.getElementById('tableContainer').style.display = 'block'; }
+            });
+        })();
+    </script>
+}

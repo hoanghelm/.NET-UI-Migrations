@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-tags"></i> Categories</h1>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Category</a>
+</div>
+<div class="data-table">
+    <table class="table table-hover">
+        <thead><tr><th>Name</th><th>Description</th><th>Sort Order</th><th>Active</th><th>Actions</th></tr></thead>
+        <tbody id="categoryList"></tbody>
+    </table>
+    <div id="loading" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>
+</div>
+@await Html.PartialAsync("~/Views/Shared/_ConfirmDeleteModal.cshtml")
+
+@section Scripts {
+    <script src="~/js/services/category-service.js" asp-append-version="true"></script>
+    <script>
+        var CatListVM = (function () {
+            var deleteId = null;
+            function init() { load(); document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete); }
+            function load() {
+                CategoryService.getAll().then(function (res) {
+                    document.getElementById('loading').style.display = 'none';
+                    if (res.success && res.data) {
+                        var html = '';
+                        res.data.forEach(function (c) {
+                            html += '<tr><td>' + c.name + '</td><td>' + (c.description || '-') + '</td><td>' + c.sortOrder + '</td>' +
+                                '<td>' + (c.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>') + '</td>' +
+                                '<td><a href="/backoffice/categorymanagement/edit/' + c.id + '" class="action-btn btn btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>' +
+                                '<button class="action-btn btn btn-outline-danger" onclick="CatListVM.showDelete(\'' + c.id + '\',\'' + c.name + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+                        });
+                        document.getElementById('categoryList').innerHTML = html || '<tr><td colspan="5" class="text-center text-muted">No categories.</td></tr>';
+                    }
+                });
+            }
+            function showDelete(id, name) { deleteId = id; document.getElementById('deleteItemName').textContent = name; new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show(); }
+            function confirmDelete() { CategoryService.remove(deleteId).then(function (res) { bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide(); if (res.success) { Notification.success('Deleted.'); load(); } else Notification.error('Failed.'); }); }
+            return { init: init, showDelete: showDelete };
+        })();
+        document.addEventListener('DOMContentLoaded', CatListVM.init);
+    </script>
+}

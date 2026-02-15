@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36301.6 d17.14
+VisualStudioVersion = 17.14.36301.6
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.Mvc", "eCommmerce.Mvc.csproj", "{EB9B30F1-979D-4D7C-BD74-C0741A470300}"
 EndProject
@@ -18,6 +18,14 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.API", "..\eCommmerce.API\eCommmerce.API.csproj", "{735B2170-152A-4464-826F-B32C58D14706}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.Mvc.Blazor", "..\eCommmerce.Mvc.Blazor\eCommmerce.Mvc.Blazor.csproj", "{FF14E369-BA52-456D-8581-0A80C415BFC9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce", "..\eCommmerce\eCommmerce.csproj", "{45F0FEE3-667B-4DAE-9173-B202C7BE9E01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.BusinessLogics.EF", "..\eCommmerce.BusinessLogics.EF\eCommmerce.BusinessLogics.EF.csproj", "{D8754E1B-6C3F-4D2E-811A-F9469D289759}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.DataAccess.EF", "..\eCommmerce.DataAccess.EF\eCommmerce.DataAccess.EF.csproj", "{51DF508C-87E9-4D3F-9F0A-CA3D3A1097D8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eCommmerce.Common", "..\eCommmerce.Common\eCommmerce.Common.csproj", "{42E90F88-4299-D6FF-7782-E6FDB2DE7CDC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -57,6 +65,22 @@ Global
 		{FF14E369-BA52-456D-8581-0A80C415BFC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FF14E369-BA52-456D-8581-0A80C415BFC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FF14E369-BA52-456D-8581-0A80C415BFC9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{45F0FEE3-667B-4DAE-9173-B202C7BE9E01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{45F0FEE3-667B-4DAE-9173-B202C7BE9E01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{45F0FEE3-667B-4DAE-9173-B202C7BE9E01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{45F0FEE3-667B-4DAE-9173-B202C7BE9E01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8754E1B-6C3F-4D2E-811A-F9469D289759}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8754E1B-6C3F-4D2E-811A-F9469D289759}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8754E1B-6C3F-4D2E-811A-F9469D289759}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8754E1B-6C3F-4D2E-811A-F9469D289759}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51DF508C-87E9-4D3F-9F0A-CA3D3A1097D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51DF508C-87E9-4D3F-9F0A-CA3D3A1097D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51DF508C-87E9-4D3F-9F0A-CA3D3A1097D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51DF508C-87E9-4D3F-9F0A-CA3D3A1097D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42E90F88-4299-D6FF-7782-E6FDB2DE7CDC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42E90F88-4299-D6FF-7782-E6FDB2DE7CDC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42E90F88-4299-D6FF-7782-E6FDB2DE7CDC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42E90F88-4299-D6FF-7782-E6FDB2DE7CDC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

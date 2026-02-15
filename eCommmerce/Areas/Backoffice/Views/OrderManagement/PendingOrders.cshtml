@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Pending Orders";
+}
+
+<div class="page-header"><h1><i class="bi bi-clock-history"></i> Pending Orders (Warehouse Verification)</h1></div>
+<div id="loading" class="text-center py-3"><div class="spinner-border text-primary"></div></div>
+<div id="orderList"></div>
+
+<div class="modal fade" id="actionModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="actionTitle">Process Order</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <p>Order: <strong id="actionOrderId"></strong></p>
+            <div class="mb-3"><label class="form-label">Notes</label><textarea class="form-control" id="actionNotes" rows="3"></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="actionConfirmBtn">Confirm</button></div>
+    </div></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/order-service.js" asp-append-version="true"></script>
+    <script>
+        var PendingVM = (function () {
+            var currentAction = '', currentId = '';
+            function init() { load(); document.getElementById('actionConfirmBtn').addEventListener('click', doAction); }
+            function statusBadge(s) { return '<span class="badge badge-' + s.toLowerCase() + '">' + s + '</span>'; }
+            function load() {
+                OrderService.getPending().then(function (res) {
+                    document.getElementById('loading').style.display = 'none';
+                    if (res.success && res.data && res.data.length > 0) {
+                        var html = '';
+                        res.data.forEach(function (o) {
+                            html += '<div class="card mb-3 order-queue-card pending"><div class="card-body d-flex justify-content-between align-items-center">' +
+                                '<div><h6 class="mb-1">#' + o.id.substring(0, 8) + ' - ' + o.requesterName + '</h6><small class="text-muted">' + new Date(o.createdAt).toLocaleDateString() + ' | ' + o.itemCount + ' items | $' + o.totalAmount.toFixed(2) + '</small></div>' +
+                                '<div class="d-flex gap-2">' +
+                                '<a href="/backoffice/ordermanagement/details/' + o.id + '" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye"></i></a>' +
+                                '<button class="btn btn-success btn-sm" onclick="PendingVM.showAction(\'' + o.id + '\',\'verify\')"><i class="bi bi-check-lg"></i> Verify</button>' +
+                                '<button class="btn btn-danger btn-sm" onclick="PendingVM.showAction(\'' + o.id + '\',\'reject\')"><i class="bi bi-x-lg"></i> Reject</button>' +
+                                '</div></div></div>';
+                        });
+                        document.getElementById('orderList').innerHTML = html;
+                    } else { document.getElementById('orderList').innerHTML = '<div class="text-center py-5 text-muted">No pending orders.</div>'; }
+                });
+            }
+            function showAction(id, action) { currentId = id; currentAction = action; document.getElementById('actionTitle').textContent = action === 'verify' ? 'Verify Order' : 'Reject Order'; document.getElementById('actionOrderId').textContent = '#' + id.substring(0, 8); document.getElementById('actionNotes').value = ''; new bootstrap.Modal(document.getElementById('actionModal')).show(); }
+            function doAction() {
+                var notes = document.getElementById('actionNotes').value;
+                var promise = currentAction === 'verify' ? OrderService.verify(currentId, notes) : OrderService.reject(currentId, notes);
+                promise.then(function (res) { bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide(); if (res.success) { Notification.success('Order ' + currentAction + 'd!'); load(); } else Notification.error(res.errors ? res.errors[0] : 'Failed.'); });
+            }
+            return { init: init, showAction: showAction };
+        })();
+        document.addEventListener('DOMContentLoaded', PendingVM.init);
+    </script>
+}

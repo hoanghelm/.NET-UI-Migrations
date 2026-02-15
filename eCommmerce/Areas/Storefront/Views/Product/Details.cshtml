@@ -1,0 +1,58 @@
+@using eCommmerce.BusinessLogics.EF.DTOs.Products
+@model ProductDto
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Products</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+    <div class="row product-detail">
+        <div class="col-md-5">
+            <img src="@(Model.ImageUrl ?? "/images/no-image.png")" class="product-image w-100" alt="@Model.Name" />
+        </div>
+        <div class="col-md-7 product-info">
+            <span class="badge bg-secondary mb-2">@Model.CategoryName</span>
+            <h1>@Model.Name</h1>
+            <p class="price-tag">$@Model.Price.ToString("N2")</p>
+            <p class="text-muted">SKU: @Model.SKU</p>
+            @if (Model.StockQuantity > 10)
+            {<p class="stock-info in-stock"><i class="bi bi-check-circle"></i> In Stock</p>}
+            else if (Model.StockQuantity > 0)
+            {<p class="stock-info low-stock"><i class="bi bi-exclamation-triangle"></i> Only @Model.StockQuantity left</p>}
+            else
+            {<p class="text-danger"><i class="bi bi-x-circle"></i> Out of Stock</p>}
+            <p>@Model.Description</p>
+            @if (Model.StockQuantity > 0)
+            {
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    <input type="number" id="quantity" class="form-control" value="1" min="1" max="@Model.StockQuantity" style="width:100px;" />
+                    <button class="btn btn-primary btn-lg" id="addToCartBtn"><i class="bi bi-cart-plus"></i> Add to Cart</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/cart-service.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById('addToCartBtn');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    var qty = parseInt(document.getElementById('quantity').value) || 1;
+                    CartService.addItem('@Model.Id', qty).then(function (res) {
+                        if (res.success) Notification.success('Added to cart!');
+                        else Notification.error(res.errors ? res.errors[0] : 'Failed.');
+                    });
+                });
+            }
+        })();
+    </script>
+}

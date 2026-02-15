@@ -1,0 +1,31 @@
+@using eCommmerce.BusinessLogics.EF.DTOs.Users
+@model LoginDto
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card"><div class="card-body p-4">
+                <h3 class="text-center mb-4"><i class="bi bi-box-arrow-in-right"></i> Login</h3>
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                <form method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                    <div class="mb-3"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autofocus /><span asp-validation-for="Username" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" type="password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">Login</button>
+                </form>
+                <hr />
+                <p class="text-center text-muted">Don't have an account? <a asp-action="Register">Register</a></p>
+                <div class="mt-3 p-3 bg-light rounded small">
+                    <strong>Demo Accounts:</strong><br/>
+                    admin / Admin@123 (Admin)<br/>
+                    warehouse / Warehouse@123 (Warehouse)<br/>
+                    manager / Manager@123 (Manager)<br/>
+                    user1 / User@123 (User)
+                </div>
+            </div></div>
+        </div>
+    </div>
+</div>

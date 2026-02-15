@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="page-header"><h1><i class="bi bi-bar-chart"></i> Reports</h1></div>
+<div id="loading" class="text-center py-3"><div class="spinner-border text-primary"></div></div>
+<div id="reportContent" style="display:none;">
+    <div class="row mb-4">
+        <div class="col-md-6"><div class="card"><div class="card-header"><h5 class="mb-0">Product Summary</h5></div><div class="card-body">
+            <table class="table table-sm"><tbody>
+                <tr><td>Total Products</td><td class="fw-bold" id="rTotalProducts">0</td></tr>
+                <tr><td>Active Products</td><td class="fw-bold" id="rActiveProducts">0</td></tr>
+                <tr><td>Low Stock (&lt;10)</td><td class="fw-bold text-warning" id="rLowStock">0</td></tr>
+            </tbody></table>
+        </div></div></div>
+        <div class="col-md-6"><div class="card"><div class="card-header"><h5 class="mb-0">Order Summary</h5></div><div class="card-body">
+            <table class="table table-sm"><tbody>
+                <tr><td>Total Orders</td><td class="fw-bold" id="rTotalOrders">0</td></tr>
+                <tr><td>Completed</td><td class="fw-bold text-success" id="rCompleted">0</td></tr>
+                <tr><td>Rejected</td><td class="fw-bold text-danger" id="rRejected">0</td></tr>
+                <tr><td>Revenue</td><td class="fw-bold text-primary" id="rRevenue">$0</td></tr>
+            </tbody></table>
+        </div></div></div>
+    </div>
+    <div class="card"><div class="card-header"><h5 class="mb-0">System Info</h5></div><div class="card-body">
+        <table class="table table-sm"><tbody><tr><td>Total Users</td><td class="fw-bold" id="rUsers">0</td></tr></tbody></table>
+    </div></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/dashboard-service.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            DashboardService.getStats().then(function (res) {
+                document.getElementById('loading').style.display = 'none';
+                if (res.success && res.data) {
+                    document.getElementById('reportContent').style.display = 'block';
+                    var d = res.data;
+                    document.getElementById('rTotalProducts').textContent = d.totalProducts;
+                    document.getElementById('rActiveProducts').textContent = d.activeProducts;
+                    document.getElementById('rLowStock').textContent = d.lowStockProducts;
+                    document.getElementById('rTotalOrders').textContent = d.totalOrders;
+                    document.getElementById('rCompleted').textContent = d.completedOrders;
+                    document.getElementById('rRejected').textContent = d.rejectedOrders;
+                    document.getElementById('rRevenue').textContent = '$' + d.totalRevenue.toFixed(2);
+                    document.getElementById('rUsers').textContent = d.totalUsers;
+                }
+            });
+        })();
+    </script>
+}

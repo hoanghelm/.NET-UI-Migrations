@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-box-seam"></i> Products</h1>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Product</a>
+</div>
+<div class="data-table">
+    <div class="table-header">
+        <h5>Product List</h5>
+        <input type="text" class="form-control" id="searchBox" placeholder="Search..." style="width:250px;" />
+    </div>
+    <table class="table table-hover">
+        <thead><tr><th>Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th>Actions</th></tr></thead>
+        <tbody id="productList"></tbody>
+    </table>
+    <div id="loading" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>
+</div>
+@await Html.PartialAsync("~/Views/Shared/_ConfirmDeleteModal.cshtml")
+
+@section Scripts {
+    <script src="~/js/services/product-service.js" asp-append-version="true"></script>
+    <script>
+        var ProductListVM = (function () {
+            var deleteId = null;
+            function init() {
+                loadProducts();
+                document.getElementById('searchBox').addEventListener('keyup', function (e) { if (e.key === 'Enter') loadProducts(); });
+                document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+            }
+            function loadProducts() {
+                var search = document.getElementById('searchBox').value;
+                ProductService.getAll({ searchTerm: search, pageSize: 100 }).then(function (res) {
+                    document.getElementById('loading').style.display = 'none';
+                    if (res.success && res.data) renderProducts(res.data.items);
+                });
+            }
+            function renderProducts(products) {
+                var html = '';
+                products.forEach(function (p) {
+                    html += '<tr><td>' + p.name + '</td><td><code>' + p.sku + '</code></td><td>' + (p.categoryName || '-') + '</td>' +
+                        '<td>$' + p.price.toFixed(2) + '</td><td>' + (p.stockQuantity < 10 ? '<span class="text-warning fw-bold">' + p.stockQuantity + '</span>' : p.stockQuantity) + '</td>' +
+                        '<td>' + (p.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>') + '</td>' +
+                        '<td><a href="/backoffice/productmanagement/edit/' + p.id + '" class="action-btn btn btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>' +
+                        '<button class="action-btn btn btn-outline-danger" onclick="ProductListVM.showDelete(\'' + p.id + '\',\'' + p.name + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+                });
+                document.getElementById('productList').innerHTML = html || '<tr><td colspan="7" class="text-center text-muted">No products found.</td></tr>';
+            }
+            function showDelete(id, name) { deleteId = id; document.getElementById('deleteItemName').textContent = name; new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show(); }
+            function confirmDelete() {
+                ProductService.remove(deleteId).then(function (res) {
+                    bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();
+                    if (res.success) { Notification.success('Product deleted.'); loadProducts(); } else Notification.error(res.errors ? res.errors[0] : 'Failed.');
+                });
+            }
+            return { init: init, showDelete: showDelete };
+        })();
+        document.addEventListener('DOMContentLoaded', ProductListVM.init);
+    </script>
+}

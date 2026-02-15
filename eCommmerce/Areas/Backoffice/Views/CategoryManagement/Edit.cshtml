@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Edit Category";
+    var categoryId = ViewBag.CategoryId;
+}
+
+<div class="page-header"><h1><i class="bi bi-pencil"></i> Edit Category</h1></div>
+<div class="form-panel">
+    <div id="loading" class="text-center py-3"><div class="spinner-border text-primary"></div></div>
+    <form id="catForm" style="display:none;">
+        <div class="mb-3"><label class="form-label">Name</label><input type="text" class="form-control" id="name" required /></div>
+        <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" id="description" rows="2"></textarea></div>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Sort Order</label><input type="number" class="form-control" id="sortOrder" value="0" /></div>
+            <div class="col-md-6 mb-3"><label class="form-label">Active</label><div class="form-check mt-2"><input type="checkbox" class="form-check-input" id="isActive" /><label class="form-check-label">Active</label></div></div>
+        </div>
+        <div class="d-flex gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button><a asp-action="Index" class="btn btn-secondary">Cancel</a></div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/category-service.js" asp-append-version="true"></script>
+    <script>
+        var catId = '@categoryId';
+        CategoryService.getById(catId).then(function (res) {
+            document.getElementById('loading').style.display = 'none';
+            if (res.success && res.data) {
+                document.getElementById('catForm').style.display = 'block';
+                document.getElementById('name').value = res.data.name;
+                document.getElementById('description').value = res.data.description || '';
+                document.getElementById('sortOrder').value = res.data.sortOrder;
+                document.getElementById('isActive').checked = res.data.isActive;
+            }
+        });
+        document.getElementById('catForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            CategoryService.update(catId, { id: catId, name: document.getElementById('name').value, description: document.getElementById('description').value, sortOrder: parseInt(document.getElementById('sortOrder').value) || 0, isActive: document.getElementById('isActive').checked }).then(function (res) {
+                if (res.success) { Notification.success('Updated!'); setTimeout(function () { window.location.href = '/backoffice/categorymanagement'; }, 1000); }
+                else Notification.error(res.errors ? res.errors.join(', ') : 'Failed.');
+            });
+        });
+    </script>
+}
